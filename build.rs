@@ -22,6 +22,8 @@ fn main() {
     println!("cargo:rustc-check-cfg=cfg(nsh_has_pan_edge)");
     println!("cargo:rustc-check-cfg=cfg(nsh_has_allow_origin)");
     println!("cargo:rustc-check-cfg=cfg(nsh_has_webview_zoomable)");
+    println!("cargo:rustc-check-cfg=cfg(nsh_has_linear_color)");
+    println!("cargo:rustc-check-cfg=cfg(nsh_has_base_look)");
 
     // The checker must still compile against NSH checkouts predating these
     // fields, so detect the public API before referring to their Rust fields.
@@ -57,10 +59,31 @@ fn main() {
     }
     // `Os::Tizen` has no name to look it up by, so read the checkout's
     // `platform.rs`, the file `nsh-core` above is built from.
-    let platform = concat!(env!("CARGO_MANIFEST_DIR"), "/../nsh/crates/nsh-core/src/platform.rs");
+    let platform = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../nsh/crates/nsh-core/src/platform.rs"
+    );
     println!("cargo:rerun-if-changed={platform}");
     if std::fs::read_to_string(platform).is_ok_and(|source| source.contains("    Tizen,")) {
         println!("cargo:rustc-cfg=nsh_has_tizen");
+    }
+    // `Color` was its packed `0xRRGGBBAA` before it held linear channels.
+    let style = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../nsh/crates/nsh-core/src/style.rs"
+    );
+    println!("cargo:rerun-if-changed={style}");
+    if std::fs::read_to_string(style).is_ok_and(|source| source.contains("fn from_srgb_u32(")) {
+        println!("cargo:rustc-cfg=nsh_has_linear_color");
+    }
+    // `nsh/base`'s theme kept the tokens it was made of before it was a look.
+    let theme = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../nsh/crates/nsh-base/src/theme.rs"
+    );
+    println!("cargo:rerun-if-changed={theme}");
+    if std::fs::read_to_string(theme).is_ok_and(|source| source.contains("pub struct BaseLook ")) {
+        println!("cargo:rustc-cfg=nsh_has_base_look");
     }
     if specs
         .iter()

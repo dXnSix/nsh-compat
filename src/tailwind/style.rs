@@ -229,10 +229,11 @@ fn definite(l: &DefiniteLength) -> String {
 
 /// `#rrggbb`, or `#rrggbbaa` when it is not opaque.
 pub(super) fn color(c: &Color) -> String {
-    if c.0 & 0xff == 0xff {
-        format!("#{:06x}", c.0 >> 8)
+    let rgba = crate::values::packed(*c);
+    if rgba & 0xff == 0xff {
+        format!("#{:06x}", rgba >> 8)
     } else {
-        format!("#{:08x}", c.0)
+        format!("#{rgba:08x}")
     }
 }
 

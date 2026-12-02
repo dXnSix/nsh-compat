@@ -1032,7 +1032,24 @@ pub(crate) fn num(v: impl Num) -> String {
 
 /// `#rrggbbaa`.
 pub(crate) fn color(c: Color) -> String {
-    format!("#{:08x}", c.0)
+    format!("#{:08x}", packed(c))
+}
+
+/// A color as 8-bit sRGB, `0xRRGGBBAA`.
+pub(crate) fn packed(c: Color) -> u32 {
+    #[cfg(nsh_has_linear_color)]
+    return c.to_srgb_u32();
+    #[cfg(not(nsh_has_linear_color))]
+    return c.0;
+}
+
+/// The color of `0xRRGGBBAA`.
+#[cfg(test)]
+pub(crate) fn unpacked(rgba: u32) -> Color {
+    #[cfg(nsh_has_linear_color)]
+    return Color::from_srgb_u32(rgba);
+    #[cfg(not(nsh_has_linear_color))]
+    return Color(rgba);
 }
 
 fn list(items: impl Iterator<Item = String>) -> String {
@@ -1747,13 +1764,13 @@ fn windows_backdrop_values_set_and_clear() {
 fn glass_tint_values_preserve_alpha_and_clear() {
     let mut view = Mounted {
         style: Some(Box::new(ViewStyle {
-            glass_tint_color: Some(Color(0xff000080)),
+            glass_tint_color: Some(unpacked(0xff000080)),
             ..ViewStyle::default()
         })),
         ..Mounted::default()
     };
     assert_eq!(view.styles(None)["glassTintColor"], "#ff000080");
-    view.style.as_mut().unwrap().glass_tint_color = Some(Color(0x00ff0040));
+    view.style.as_mut().unwrap().glass_tint_color = Some(unpacked(0x00ff0040));
     assert_eq!(view.styles(None)["glassTintColor"], "#00ff0040");
     view.style.as_mut().unwrap().glass_tint_color = None;
     assert!(!view.styles(None).contains_key("glassTintColor"));

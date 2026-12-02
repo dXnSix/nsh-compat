@@ -108,6 +108,18 @@ fn section<'a>(text: &'a str, start: &str, end: &str) -> &'a str {
     &rest[..to]
 }
 
+/// The variants without a value that the resolver (`mod.rs`, `source`)
+/// names: those of `variant`, and of the table it reads first, where a
+/// checkout has one.
+fn variant_names(source: &str) -> BTreeSet<String> {
+    const TABLE: &str = "define_static_variants! {\n";
+    let mut names = literals(section(source, "fn variant(", "}"));
+    if source.contains(TABLE) {
+        names.extend(literals(section(source, TABLE, "}")));
+    }
+    names
+}
+
 /// Numbers the numeric scales take (Tailwind's spacing, opacity, scale,
 /// rotation, duration, ... steps).
 const NUMBERS: &[&str] = &[
@@ -221,6 +233,18 @@ fn places() -> Vec<Place> {
     out
 }
 
+/// The tokens of `nsh/base`'s default theme.
+fn default_tokens() -> nsh_core::element::Tokens {
+    #[cfg(nsh_has_base_look)]
+    {
+        let (document, _) = nsh_core::element::theme::read_document(nsh_base::DEFAULT_THEME);
+        let document = document.expect("nsh/base's default theme is a document");
+        nsh_core::element::Tokens::resolve(document.into(), Default::default(), Vec::new()).0
+    }
+    #[cfg(not(nsh_has_base_look))]
+    nsh_base::Theme::default().tokens().clone()
+}
+
 struct Resolver {
     theme: Theme,
     default: Style,
@@ -231,7 +255,7 @@ impl Resolver {
     fn new() -> Self {
         // Apps' classes name the tokens of `nsh/base`'s default theme.
         let mut theme = Theme::default();
-        theme.set_tokens(nsh_base::Theme::default().tokens());
+        theme.set_tokens(&default_tokens());
         Self {
             theme,
             default: Style::default(),
@@ -447,14 +471,13 @@ fn classes(resolver: &Resolver) -> Enumerated {
 
     // Variants, on one utility each (and on a theme token, whose rules
     // are made per appearance).
-    let mut variants: BTreeSet<String> = literals(section(&resolver_src, "fn variant(", "}"))
-        .into_iter()
-        .collect();
+    let written = variant_names(&resolver_src);
+    let mut variants = written.clone();
     for n in &names {
         variants.insert(n.to_string());
         variants.insert(format!("max-{n}"));
     }
-    for s in literals(section(&resolver_src, "fn variant(", "}")) {
+    for s in written {
         variants.insert(format!("group-{s}"));
         variants.insert(format!("group-{s}/item"));
     }

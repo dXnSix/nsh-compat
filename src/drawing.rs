@@ -392,10 +392,11 @@ fn operations_are_written_as_apps_write_them() {
     use std::sync::Arc;
 
     use nsh_core::{
-        Color,
         canvas::{CanvasFont, CanvasImage},
         geometry::{Percentage, point, px},
     };
+
+    use super::values::unpacked;
 
     let path: nsh_core::canvas::Path = Arc::from(vec![
         PathOp::MoveTo(Num::Const(0.0), Num::Const(0.0)),
@@ -405,11 +406,11 @@ fn operations_are_written_as_apps_write_them() {
     let drawing = Drawing {
         ops: vec![
             CanvasOp::Save,
-            CanvasOp::FillStyle(Paint::Color(Color(0xff0000ff))),
+            CanvasOp::FillStyle(Paint::Color(unpacked(0xff0000ff))),
             CanvasOp::StrokeStyle(Paint::Gradient(Arc::new(
                 CanvasGradient::linear(point(px(0.0), px(0.0)), point(px(200.0), px(0.0)))
-                    .add_color_stop(Percentage(0.0), Color(0xff0000ff))
-                    .add_color_stop(Percentage(1.0), Color(0x0000ffff)),
+                    .add_color_stop(Percentage(0.0), unpacked(0xff0000ff))
+                    .add_color_stop(Percentage(1.0), unpacked(0x0000ffff)),
             ))),
             CanvasOp::LineWidth(Num::Const(2.0)),
             CanvasOp::LineDash(Arc::from([px(4.0), px(2.0)])),
