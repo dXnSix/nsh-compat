@@ -2492,6 +2492,7 @@ impl Device {
             timestamp: 16.0 * self.touches as f64,
             activated: None,
             modifiers: Default::default(),
+            window_id: None,
             points: vec![TouchPoint {
                 id: 1,
                 target,
