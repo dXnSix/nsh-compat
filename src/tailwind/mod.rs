@@ -235,7 +235,49 @@ fn places() -> Vec<Place> {
 
 /// The tokens of `nsh/base`'s default theme.
 fn default_tokens() -> nsh_core::element::Tokens {
-    #[cfg(nsh_has_base_look)]
+    #[cfg(nsh_has_resolved_tokens)]
+    {
+        let look = nsh_base::BaseLook::default();
+        let mut tokens = nsh_core::element::ResolvedTokens::new();
+        for (name, color) in [
+            ("background", look.background),
+            ("foreground", look.foreground),
+            ("card", look.card),
+            ("card-foreground", look.card_foreground),
+            ("popover", look.popover),
+            ("popover-foreground", look.popover_foreground),
+            ("primary", look.primary),
+            ("primary-foreground", look.primary_foreground),
+            ("secondary", look.secondary),
+            ("secondary-foreground", look.secondary_foreground),
+            ("muted", look.muted),
+            ("muted-foreground", look.muted_foreground),
+            ("accent", look.accent),
+            ("accent-foreground", look.accent_foreground),
+            ("destructive", look.destructive),
+            ("border", look.border),
+            ("input", look.input),
+            ("ring", look.ring),
+            ("chart-1", look.chart_1),
+            ("chart-2", look.chart_2),
+            ("chart-3", look.chart_3),
+            ("chart-4", look.chart_4),
+            ("chart-5", look.chart_5),
+            ("sidebar", look.sidebar),
+            ("sidebar-foreground", look.sidebar_foreground),
+            ("sidebar-primary", look.sidebar_primary),
+            ("sidebar-primary-foreground", look.sidebar_primary_foreground),
+            ("sidebar-accent", look.sidebar_accent),
+            ("sidebar-accent-foreground", look.sidebar_accent_foreground),
+            ("sidebar-border", look.sidebar_border),
+            ("sidebar-ring", look.sidebar_ring),
+        ] {
+            tokens.insert(name, nsh_core::element::Token::Color(color));
+        }
+        tokens.insert("radius", nsh_core::element::Token::Number(look.radius.0));
+        tokens
+    }
+    #[cfg(all(nsh_has_base_look, not(nsh_has_resolved_tokens)))]
     {
         let (document, _) = nsh_core::element::theme::read_document(nsh_base::DEFAULT_THEME);
         let document = document.expect("nsh/base's default theme is a document");

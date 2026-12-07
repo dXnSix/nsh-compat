@@ -24,6 +24,7 @@ fn main() {
     println!("cargo:rustc-check-cfg=cfg(nsh_has_webview_zoomable)");
     println!("cargo:rustc-check-cfg=cfg(nsh_has_linear_color)");
     println!("cargo:rustc-check-cfg=cfg(nsh_has_base_look)");
+    println!("cargo:rustc-check-cfg=cfg(nsh_has_resolved_tokens)");
 
     // The checker must still compile against NSH checkouts predating these
     // fields, so detect the public API before referring to their Rust fields.
@@ -84,6 +85,16 @@ fn main() {
     println!("cargo:rerun-if-changed={theme}");
     if std::fs::read_to_string(theme).is_ok_and(|source| source.contains("pub struct BaseLook ")) {
         println!("cargo:rustc-cfg=nsh_has_base_look");
+    }
+    let tokens = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../nsh/crates/nsh-core/src/element/tokens.rs"
+    );
+    println!("cargo:rerun-if-changed={tokens}");
+    if std::fs::read_to_string(tokens)
+        .is_ok_and(|source| source.contains("pub struct ResolvedTokens"))
+    {
+        println!("cargo:rustc-cfg=nsh_has_resolved_tokens");
     }
     if specs
         .iter()
