@@ -653,7 +653,7 @@ impl Mounted {
         );
         out.put("filter", filters(&effects.filters));
         out.put("backdropFilter", filters(&effects.backdrop_filters));
-        out.put("glassEffect", s.glass_effect.name().into());
+        out.put("glassEffect", glass_effect(&s));
         #[cfg(nsh_has_glass_tint)]
         if let Some(tint) = s.glass_tint_color {
             out.put("glassTintColor", color(tint));
@@ -973,6 +973,14 @@ fn list(items: impl Iterator<Item = String>) -> String {
 
 fn or_none(s: String) -> String {
     if s.is_empty() { "none".into() } else { s }
+}
+
+fn glass_effect(s: &ViewStyle) -> String {
+    #[cfg(nsh_has_glass_interactive)]
+    if s.glass_effect != nsh_core::GlassEffect::None && s.glass_interactive {
+        return format!("{} interactive", s.glass_effect.name());
+    }
+    s.glass_effect.name().into()
 }
 
 /// `clipPath`: `inset(<top> <right> <bottom> <left> round <top-left>
@@ -1689,4 +1697,24 @@ fn glass_tint_values_preserve_alpha_and_clear() {
     assert_eq!(view.styles(None)["glassTintColor"], "#00ff0040");
     view.style.as_mut().unwrap().glass_tint_color = None;
     assert!(!view.styles(None).contains_key("glassTintColor"));
+}
+
+#[cfg(nsh_has_glass_interactive)]
+#[test]
+fn glass_effect_values_include_interactive_and_reset() {
+    let mut view = Mounted::default();
+    assert_eq!(view.styles(None)["glassEffect"], "none");
+    assert_eq!(view.blank().styles(None)["glassEffect"], "none");
+    view.style = Some(Box::new(ViewStyle {
+        glass_effect: nsh_core::GlassEffect::Regular,
+        glass_interactive: true,
+        ..ViewStyle::default()
+    }));
+    assert_eq!(view.styles(None)["glassEffect"], "regular interactive");
+    view.style.as_mut().unwrap().glass_interactive = false;
+    assert_eq!(view.styles(None)["glassEffect"], "regular");
+    view.style.as_mut().unwrap().glass_effect = nsh_core::GlassEffect::None;
+    view.style.as_mut().unwrap().glass_interactive = true;
+    assert_eq!(view.styles(None)["glassEffect"], "none");
+    assert!(!view.styles(None).contains_key("glassInteractive"));
 }

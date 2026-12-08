@@ -5,6 +5,7 @@ fn main() {
     println!("cargo:rustc-check-cfg=cfg(nsh_has_macos_backdrop)");
     println!("cargo:rustc-check-cfg=cfg(nsh_has_windows_backdrop)");
     println!("cargo:rustc-check-cfg=cfg(nsh_has_glass_tint)");
+    println!("cargo:rustc-check-cfg=cfg(nsh_has_glass_interactive)");
     println!("cargo:rustc-check-cfg=cfg(nsh_has_accent_color)");
     println!("cargo:rustc-check-cfg=cfg(nsh_has_window_controls)");
     println!("cargo:rustc-check-cfg=cfg(nsh_has_web_element)");
@@ -98,6 +99,12 @@ fn main() {
         .is_ok()
     {
         println!("cargo:rustc-cfg=nsh_has_glass_tint");
+    }
+    if Style::default()
+        .set("glassEffect", StyleValue::Str("regular interactive"))
+        .is_ok()
+    {
+        println!("cargo:rustc-cfg=nsh_has_glass_interactive");
     }
     if Style::default()
         .set("accentColor", StyleValue::Str("#ff0000"))
