@@ -989,6 +989,12 @@ fn text(out: &mut Decls, t: &nsh_core::TextStyle, d: &nsh_core::TextStyle) {
         })
     });
     out.diff(
+        "fontFeatureSettings",
+        &t.font_feature_settings,
+        &d.font_feature_settings,
+        |v| some(v, |f| f.css().to_string()),
+    );
+    out.diff(
         "writingDirection",
         &t.writing_direction,
         &d.writing_direction,

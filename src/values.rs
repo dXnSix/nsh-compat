@@ -878,6 +878,10 @@ fn text_style(t: &ResolvedTextStyle, out: &mut Out) {
             .map(|(_, name)| name.to_owned()),
         ),
     );
+    out.put(
+        "fontFeatureSettings",
+        t.font_feature_settings.css().to_string(),
+    );
 }
 
 /// Values by key.
