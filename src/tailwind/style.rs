@@ -1014,6 +1014,32 @@ fn text(out: &mut Decls, t: &nsh_core::TextStyle, d: &nsh_core::TextStyle) {
             })
         },
     );
+    #[cfg(nsh_has_text_box_trim)]
+    {
+        out.diff("textBoxTrim", &t.text_box_trim, &d.text_box_trim, |v| {
+            some(v, |m| {
+                match m {
+                    nsh_core::TextBoxTrim::None => "none",
+                    nsh_core::TextBoxTrim::TrimStart => "trim-start",
+                    nsh_core::TextBoxTrim::TrimEnd => "trim-end",
+                    nsh_core::TextBoxTrim::TrimBoth => "trim-both",
+                    nsh_core::TextBoxTrim::Optical => "optical",
+                }
+                .into()
+            })
+        });
+        out.diff("textBoxEdge", &t.text_box_edge, &d.text_box_edge, |v| {
+            some(v, |e| {
+                match e {
+                    nsh_core::TextBoxEdge::Auto => "auto",
+                    nsh_core::TextBoxEdge::CapAlphabetic => "cap alphabetic",
+                    nsh_core::TextBoxEdge::ExAlphabetic => "ex alphabetic",
+                    nsh_core::TextBoxEdge::Text => "text",
+                }
+                .into()
+            })
+        });
+    }
     out.diff(
         "placeholderColor",
         &t.placeholder_color,

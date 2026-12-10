@@ -26,6 +26,7 @@ fn main() {
     println!("cargo:rustc-check-cfg=cfg(nsh_has_linear_color)");
     println!("cargo:rustc-check-cfg=cfg(nsh_has_base_look)");
     println!("cargo:rustc-check-cfg=cfg(nsh_has_resolved_tokens)");
+    println!("cargo:rustc-check-cfg=cfg(nsh_has_text_box_trim)");
 
     // The checker must still compile against NSH checkouts predating these
     // fields, so detect the public API before referring to their Rust fields.
@@ -165,5 +166,11 @@ fn main() {
         .is_ok()
     {
         println!("cargo:rustc-cfg=nsh_has_clip_path");
+    }
+    if Style::default()
+        .set("textBoxTrim", StyleValue::Str("trim-both"))
+        .is_ok()
+    {
+        println!("cargo:rustc-cfg=nsh_has_text_box_trim");
     }
 }
