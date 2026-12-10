@@ -5,6 +5,7 @@ fn main() {
     println!("cargo:rustc-check-cfg=cfg(nsh_has_macos_backdrop)");
     println!("cargo:rustc-check-cfg=cfg(nsh_has_windows_backdrop)");
     println!("cargo:rustc-check-cfg=cfg(nsh_has_glass_tint)");
+    println!("cargo:rustc-check-cfg=cfg(nsh_has_glass_interactive)");
     println!("cargo:rustc-check-cfg=cfg(nsh_has_accent_color)");
     println!("cargo:rustc-check-cfg=cfg(nsh_has_window_controls)");
     println!("cargo:rustc-check-cfg=cfg(nsh_has_web_element)");
@@ -25,7 +26,6 @@ fn main() {
     println!("cargo:rustc-check-cfg=cfg(nsh_has_linear_color)");
     println!("cargo:rustc-check-cfg=cfg(nsh_has_base_look)");
     println!("cargo:rustc-check-cfg=cfg(nsh_has_resolved_tokens)");
-    println!("cargo:rustc-check-cfg=cfg(nsh_has_font_smoothing)");
 
     // The checker must still compile against NSH checkouts predating these
     // fields, so detect the public API before referring to their Rust fields.
@@ -97,14 +97,6 @@ fn main() {
     {
         println!("cargo:rustc-cfg=nsh_has_resolved_tokens");
     }
-    let text = concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/../nsh/crates/nsh-core/src/text.rs"
-    );
-    println!("cargo:rerun-if-changed={text}");
-    if std::fs::read_to_string(text).is_ok_and(|source| source.contains("pub font_smoothing:")) {
-        println!("cargo:rustc-cfg=nsh_has_font_smoothing");
-    }
     if specs
         .iter()
         .any(|spec| spec.name == "accessibilityDescription")
@@ -155,6 +147,12 @@ fn main() {
         .is_ok()
     {
         println!("cargo:rustc-cfg=nsh_has_glass_tint");
+    }
+    if Style::default()
+        .set("glassEffect", StyleValue::Str("regular interactive"))
+        .is_ok()
+    {
+        println!("cargo:rustc-cfg=nsh_has_glass_interactive");
     }
     if Style::default()
         .set("accentColor", StyleValue::Str("#ff0000"))

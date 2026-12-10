@@ -573,6 +573,20 @@ fn text_shadows(list: &[TextShadow]) -> String {
 
 fn view(out: &mut Decls, style: &Style, default: &Style) {
     let (v, d) = (&style.view, &default.view);
+    #[cfg(nsh_has_glass_interactive)]
+    out.diff(
+        "glassEffect",
+        &(v.glass_effect, v.glass_interactive),
+        &(d.glass_effect, d.glass_interactive),
+        |(effect, interactive)| {
+            if *effect != nsh_core::GlassEffect::None && *interactive {
+                format!("{} interactive", keyword(effect))
+            } else {
+                keyword(effect)
+            }
+        },
+    );
+    #[cfg(not(nsh_has_glass_interactive))]
     out.diff("glassEffect", &v.glass_effect, &d.glass_effect, keyword);
     out.diff(
         "backgroundColor",
@@ -948,7 +962,6 @@ fn text(out: &mut Decls, t: &nsh_core::TextStyle, d: &nsh_core::TextStyle) {
         &d.shadow_radius,
         |v| some(v, |v| num(*v)),
     );
-    #[cfg(nsh_has_font_smoothing)]
     out.diff("fontSmoothing", &t.font_smoothing, &d.font_smoothing, |v| {
         some(v, keyword)
     });
@@ -976,6 +989,12 @@ fn text(out: &mut Decls, t: &nsh_core::TextStyle, d: &nsh_core::TextStyle) {
             }
         })
     });
+    out.diff(
+        "fontFeatureSettings",
+        &t.font_feature_settings,
+        &d.font_feature_settings,
+        |v| some(v, |f| f.css().to_string()),
+    );
     out.diff(
         "writingDirection",
         &t.writing_direction,
