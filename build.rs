@@ -72,12 +72,24 @@ fn main() {
         println!("cargo:rustc-cfg=nsh_has_tizen");
     }
     // `Color` was its packed `0xRRGGBBAA` before it held linear channels.
-    let style = concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/../nsh/crates/nsh-core/src/style.rs"
-    );
-    println!("cargo:rerun-if-changed={style}");
-    if std::fs::read_to_string(style).is_ok_and(|source| source.contains("fn from_srgb_u32(")) {
+    // The fork moved `style.rs` into `nsh-tailwind`, so check both locations.
+    let style_paths = [
+        concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../nsh/crates/nsh-core/src/style.rs"
+        ),
+        concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../nsh/crates/nsh-tailwind/src/style.rs"
+        ),
+    ];
+    for style in style_paths {
+        println!("cargo:rerun-if-changed={style}");
+    }
+    if style_paths
+        .iter()
+        .any(|style| std::fs::read_to_string(style).is_ok_and(|source| source.contains("fn from_srgb_u32(")))
+    {
         println!("cargo:rustc-cfg=nsh_has_linear_color");
     }
     // `nsh/base`'s theme kept the tokens it was made of before it was a look.
@@ -89,14 +101,23 @@ fn main() {
     if std::fs::read_to_string(theme).is_ok_and(|source| source.contains("pub struct BaseLook ")) {
         println!("cargo:rustc-cfg=nsh_has_base_look");
     }
-    let tokens = concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/../nsh/crates/nsh-core/src/element/tokens.rs"
-    );
-    println!("cargo:rerun-if-changed={tokens}");
-    if std::fs::read_to_string(tokens)
-        .is_ok_and(|source| source.contains("pub struct ResolvedTokens"))
-    {
+    let token_paths = [
+        concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../nsh/crates/nsh-core/src/element/tokens.rs"
+        ),
+        concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../nsh/crates/nsh-tailwind/src/tokens.rs"
+        ),
+    ];
+    for tokens in token_paths {
+        println!("cargo:rerun-if-changed={tokens}");
+    }
+    if token_paths.iter().any(|tokens| {
+        std::fs::read_to_string(tokens)
+            .is_ok_and(|source| source.contains("pub struct ResolvedTokens"))
+    }) {
         println!("cargo:rustc-cfg=nsh_has_resolved_tokens");
     }
     if specs

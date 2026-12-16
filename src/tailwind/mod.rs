@@ -55,10 +55,15 @@ use nsh_core::{
 /// The resolver's sources, whose string literals name the utilities and
 /// the variants.
 fn source(file: &str) -> String {
-    let path = crate::nsh_dir()
-        .join("crates/nsh-core/src/tailwind")
-        .join(file);
-    std::fs::read_to_string(&path).unwrap_or_else(|e| panic!("{}: {e}", path.display()))
+    let dir = crate::nsh_dir();
+    let core_path = dir.join("crates/nsh-core/src/tailwind").join(file);
+    if core_path.exists() {
+        return std::fs::read_to_string(&core_path)
+            .unwrap_or_else(|e| panic!("{}: {e}", core_path.display()));
+    }
+    let tailwind_path = dir.join("crates/nsh-tailwind/src/tailwind").join(file);
+    std::fs::read_to_string(&tailwind_path)
+        .unwrap_or_else(|e| panic!("{}: {e}", tailwind_path.display()))
 }
 
 /// The string literals of `text` (Rust source) that could be (part of) a
