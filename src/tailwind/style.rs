@@ -722,6 +722,12 @@ fn view(out: &mut Decls, style: &Style, default: &Style) {
         &none.background_images,
         |l| gradients(l),
     );
+    out.diff(
+        "backgroundClip",
+        &effects.background_clip_text,
+        &none.background_clip_text,
+        |text| if *text { "text" } else { "border-box" }.into(),
+    );
     out.diff("filter", &effects.filters, &none.filters, |l| filters(l));
     out.diff(
         "backdropFilter",
@@ -997,6 +1003,13 @@ fn text(out: &mut Decls, t: &nsh_core::TextStyle, d: &nsh_core::TextStyle) {
         "fontFeatureSettings",
         &t.font_feature_settings,
         &d.font_feature_settings,
+        |v| some(v, |f| f.css().to_string()),
+    );
+    #[cfg(nsh_has_font_variations)]
+    out.diff(
+        "fontVariationSettings",
+        &t.font_variation_settings,
+        &d.font_variation_settings,
         |v| some(v, |f| f.css().to_string()),
     );
     out.diff(
